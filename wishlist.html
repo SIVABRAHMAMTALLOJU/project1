@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your Wishlist</title>
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background:#f8f9fa; }
+    .card-img-top { height: 300px; object-fit: cover; }
+    .topbar { background: white; box-shadow: 0 1px 5px rgba(0,0,0,0.06); }
+  </style>
+</head>
+<body>
+  <nav class="navbar topbar">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="main.html">← Back to Main</a>
+      <div>
+        <h6 class="mb-0">Your Wishlist</h6>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container my-4">
+    <div id="wishlistRow" class="row g-3">
+      <!-- wishlist cards will be injected here -->
+    </div>
+
+    <div class="mt-4">
+      <button id="confirmAll" class="btn btn-success" disabled>Confirm</button>
+    </div>
+  </main>
+
+  <!-- Modal for confirmation -->
+  <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Confirmed</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p>You're ticket is confirmed.</p>
+        </div>
+        <div class="modal-footer">
+          <button id="closeModalBtn" type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap + JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // same movie data set (ids must match)
+    const movies = [
+    { id: 'm1', title: 'KALEJA', year: 2008, genre: 'Fantasy Action Comedy', duration: '2h 12m',director:'Trivikram Srinivas', description:'A movie is full of all emotions in humanbeing life',img:'https://tse2.mm.bing.net/th/id/OIP.8NSrhtEJqRbXKGHicxE77QHaFW?cb=ucfimg2ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3 '},
+      { id: 'm2', title: 'BUSINESSMAN', year: 2012, genre: 'Action', duration: '2h 30m',director:'Puri Jagand', description:'A movie is full of Action Drama and Romance', img: 'https://www.linksind.net/businessman/app-assets/images/carousel/st1.jpg' },
+      { id: 'm3', title: 'POKIRI', year: 2006, genre: 'Thriller', duration: '2h 5m',director:'Puri Jagand', description:'A movie is about a police officer goes undercover as a hitman', img: 'https://www.filmibeat.com/img/2020/04/pokiri-2-1588062276.jpg' },
+      { id: 'm4', title: 'MURARI', year: 2001, genre: 'Family', duration: '2h 18m',director:'Krishna Vamsi', description:'A movie is a Family Entertainer',  img: 'https://i.ytimg.com/vi/p4rWxYDHvzQ/maxresdefault.jpg' },
+      { id: 'm5', title: 'GUNTURU KARAM', year: 2024, genre: 'Action Drama', duration: '2h 39m',director:'Trivikram Srinivas', description:'A movie is about mother and son sentiment',  img: 'https://diey8xpfs90ha.cloudfront.net/wp-content/uploads/2023/08/Mahesh-Babu-new-poster-release-from-Guntur-Kaaram-movie1.jpeg' },
+      { id: 'm6', title: 'SARKARU VAARI PAATA', year: 2022, genre: 'Action Comedy', duration: '2h 42m', director:'Parasuram', description:'A movie is about a financier who travels to India from US to recover money', img: 'https://m.media-amazon.com/images/M/MV5BNWJmZTc3OTUtMGVmMi00ZTdhLTljMjItMjgxNDI1ODkyNjFhXkEyXkFqcGdeQXVyNTgxODY5ODI@._V1_.jpg' },
+      { id: 'm7', title: 'SPYDER', year: 2017, genre: 'Adventure', duration: '2h 0m',director:'SJ SURYA', description:'A movie is about an intelligent Bureau officer',  img: 'https://tse1.mm.bing.net/th/id/OIP.sSr0_Q8q6g-rYZjAU6fhmQHaGN?cb=ucfimg2ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3'},
+      { id: 'm8', title: 'SRIMANTHUDU', year: 2015, genre: 'Good Message', duration: '2h 55m',director:'Koratala Siva', description:'A movie is about Social Service',  img: ' https://th.bing.com/th/id/R.316249eaff0ca92bea318f74acf35f41?rik=vyw3GAN%2bp4EYww&riu=http%3a%2f%2fwww.25cineframes.com%2fimages%2fgallery%2f2015%2f07%2fmahesh-babu-srimanthudu-ultra-hd-all-posters-wallpapers%2f17-Mahesh-Babu-Srimanthudu-ULTRA-HD-ALL-Posters-Wallpapers.jpg&ehk=2l%2byJaQPKRKnx52llPORvoEjegj4iqzGdIOPjOMIOYM%3d&risl=&pid=ImgRaw&r=0' },
+       { id: 'm9', title: 'OKKADU', year: 2003, genre: 'Love-Sport', duration: '2h 25m',director:'Gunasekhar', description:'A movie is the combination of Love And Kabaddi', img: 'https://th.bing.com/th/id/R.6b710a080e4438a3e29ba26c19e61afd?rik=am%2fld5uGHuDroA&riu=http%3a%2f%2fi.ytimg.com%2fvi%2fwWtu9o-IENY%2fmaxresdefault.jpg&ehk=SyNOcYSE05yqNHlcIGesnocSke8t22Cy2%2fdbbBQB%2f5w%3d&risl=&pid=ImgRaw&r=0' },
+       { id: 'm10', title: 'NENOKKADINE', year: 2006, genre: 'Thriller', duration: '2h 28m',director:'Sukumar', description:'A movie is about a RockStar ',  img: 'https://swall.teahub.io/photos/small/179-1793761_mahesh-babu-movie-no-1-wallpaper-mahesh-hd.jpg' },
+       { id: 'm11', title: 'SAINIKUDU', year: 2025, genre: 'Action Drama', duration: '2h 25m',director:'Gunasekhar', description:'A movie is about future India Politics',  img: 'https://www.idlebrain.com/images3/wp-16sainikudu1280.jpg' },
+       { id: 'm12', title: 'DOOKUDU', year: 2012, genre: 'Action Comedy', duration: '1h 48m',director:'Srinu Vaitla', description:'A movie is about a powerfull police officer',  img: 'https://www.idlebrain.com/images4/wp-12dookudu1280.jpg '}
+    ];
+      
+
+    const WKEY = 'movie_wishlist_v1';
+    function getWishlist() { 
+      try { const raw = localStorage.getItem(WKEY); 
+        return raw ? JSON.parse(raw) : []; } 
+        catch(e){
+          return [];
+
+        } }
+    function saveWishlist(arr) { 
+      localStorage.setItem(WKEY, JSON.stringify(arr)); 
+    }
+
+    const wishlistRow = document.getElementById('wishlistRow');
+    const confirmAllBtn = document.getElementById('confirmAll');
+    const confirmModal = new bootstrap.Modal(document.getElementById('confirmModal'));
+
+    function renderWishlist() {
+      const ids = getWishlist();
+      wishlistRow.innerHTML = '';
+      if (!ids || ids.length === 0) {
+        wishlistRow.innerHTML = `<div class="col-12"><div class="alert alert-info">No movies in your wishlist yet. Go back and add some!</div></div>`;
+        confirmAllBtn.disabled = true;
+        return;
+      }
+      confirmAllBtn.disabled = false;
+      for (const id of ids) {
+        const m = movies.find(x=>x.id===id);
+        if (!m) continue;
+        const col = document.createElement('div');
+        col.className = 'col-12 col-md-6 col-lg-4';
+        col.innerHTML = `
+          <div class="card h-100 shadow-sm" >
+            <img src="${m.img}" class="card-img-top" alt="${m.title}">
+            <div class="card-body d-flex flex-column">
+              <h5 class="card-title mb-1">${m.title}</h5>
+              <small class="text-muted">${m.genre} • ${m.year} • ${m.duration}</small>
+              <p class="mt-2" style="flex:1;">${m.description}.</p>
+              <div class="d-flex justify-content-between">
+                <button class="btn btn-outline-danger btn-sm" onclick="removeFromWishlist('${m.id}')">Remove</button>
+                <button class="btn btn-primary btn-sm" onclick="confirmSingle('${m.id}')">Confirm</button>
+              </div>
+            </div>
+          </div>
+        `;
+        wishlistRow.appendChild(col);
+      }
+    }
+
+    function removeFromWishlist(id) {
+      const list = new Set(getWishlist());
+      if (list.has(id)) list.delete(id);
+      saveWishlist(Array.from(list));
+      renderWishlist();
+    }
+  
+
+    // Confirm all selected tickets
+    confirmAllBtn.addEventListener('click', () => {
+      // show modal message
+      confirmModal.show();
+      // optional: keep wishlist or clear it. We'll keep it (user didn't ask to clear).
+    });
+
+    // Confirm single ticket (shows same modal)
+    function confirmSingle(id) {
+      confirmModal.show();
+    }
+
+    // init
+    renderWishlist();
+
+    // expose for inline use
+    window.removeFromWishlist = removeFromWishlist;
+    window.confirmSingle = confirmSingle;
+  </script>
+</body>
+</html>
